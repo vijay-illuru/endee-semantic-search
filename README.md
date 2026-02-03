@@ -1,17 +1,50 @@
 # 🚀 RAG Q&A System with Endee
 
-A production-ready Retrieval-Augmented Generation (RAG) based Question Answering system that leverages Endee as a high-performance vector database for semantic search and retrieval.
+A **production-ready Retrieval-Augmented Generation (RAG) Question Answering system** built using **FastAPI** and **Endee** as a high-performance vector database.
+The system supports **JWT-based authentication**, **semantic search**, **LLM-powered answer generation**, and **Prometheus-compatible monitoring**, making it suitable for real-world, scalable deployments.
+
+---
 
 ## 🌟 Features
 
-- **End-to-End RAG Pipeline**: Complete implementation from document ingestion to response generation
-- **Endee Integration**: Seamless integration with Endee's vector database
-- **Production-Ready**: Includes authentication, monitoring, and error handling
-- **Batch Processing**: Efficient handling of large document collections
-- **Semantic Search**: Advanced vector similarity search capabilities
-- **RESTful API**: Well-documented endpoints with OpenAPI support
-- **Monitoring**: Built-in Prometheus metrics and health checks
-- **Secure**: JWT-based authentication and role-based access control
+### 🔗 End-to-End RAG Pipeline
+
+* Document ingestion and preprocessing
+* Text chunking and embedding generation
+* Semantic retrieval using vector similarity
+* LLM-based grounded answer generation
+
+### 🧠 Endee Vector Database Integration
+
+* High-performance vector storage
+* Cosine similarity–based similarity search
+* Collection-based vector management
+
+### 🔐 Production-Ready Backend
+
+* JWT-based authentication
+* Role-based access control
+* Centralized configuration management
+* Structured error handling
+
+### ⚡ Batch Processing
+
+* Efficient embedding generation for large document sets
+* Configurable batch size
+
+### 🌐 RESTful API
+
+* Built with FastAPI
+* OpenAPI / Swagger documentation
+* Clean and scalable endpoint design
+
+### 📈 Monitoring & Observability
+
+* Prometheus-compatible metrics
+* Health check endpoint
+* Request logging and performance tracking
+
+---
 
 ## 🏗️ System Architecture
 
@@ -20,58 +53,80 @@ graph TD
     A[Client] -->|HTTP Request| B[FastAPI Server]
     B --> C{Authentication}
     C -->|Valid Token| D[Process Request]
+
     D -->|Ingest| E[Document Processing]
     D -->|Query| F[Vector Search]
+
     E --> G[Endee Vector DB]
     F --> G
-    G --> H[Return Results]
-    
+
+    G --> H[Top-K Documents]
+    H --> I[LLM Answer Generation]
+    I --> A
+
     subgraph Monitoring
-    I[Prometheus Metrics]
-    J[Health Checks]
-    K[Request Logging]
+        M[Prometheus Metrics]
+        N[Health Checks]
+        O[Request Logging]
     end
-    
+
     B --> Monitoring
 ```
 
+---
+
+## 🧠 RAG Pipeline Overview
+
+### 1️⃣ Document Ingestion
+
+* Input documents are split into fixed-size chunks
+* Each chunk is embedded using a sentence-transformer model
+* Embeddings are stored in Endee as vectors
+
+### 2️⃣ Retrieval
+
+* User queries are embedded using the same model
+* Endee performs cosine similarity search
+* Top-K relevant document chunks are retrieved
+
+### 3️⃣ Generation
+
+* Retrieved chunks are injected into a structured prompt
+* A language model generates a grounded response
+* Final answer is returned to the client
+
+---
+
 ## 🛠️ Prerequisites
 
-- Python 3.8+
-- pip (Python package manager)
-- Endee account and API key
-- (Optional) Docker and Docker Compose for containerized deployment
+* Python **3.9+**
+* `pip`
+* Endee API key
+* LLM provider (OpenAI / HuggingFace compatible)
+
+---
 
 ## 🚀 Quick Start
 
-### 1. Clone the Repository
+### Clone the Repository
+
 ```bash
-git clone https://github.com/yourusername/rag-qa-endee.git
+git clone https://github.com/vijay-illuru/endee-semantic-search
 cd rag-qa-endee
 ```
 
-### 2. Set Up Environment
+### Environment Setup
 
-1. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+```bash
+python -m venv venv
+source venv/bin/activate  # Windows: venv\\Scripts\\activate
+pip install -r requirements.txt
+cp .env.example .env
+```
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+---
 
-3. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
-   ```
-
-### 3. Configuration
-
-Edit the `.env` file with your settings:
+## ⚙️ Configuration
 
 ```env
 # Application
@@ -80,15 +135,16 @@ HOST=0.0.0.0
 PORT=8000
 
 # Security
-SECRET_KEY=your-secret-key-here
+SECRET_KEY=your-secret-key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # Endee
 ENDEE_API_KEY=your-endee-api-key
 ENDEE_COLLECTION_NAME=rag_documents
+ENDEE_DISTANCE_METRIC=cosine
 
-# Model
+# Embeddings
 EMBEDDING_MODEL=all-MiniLM-L6-v2
 
 # Batch Processing
@@ -98,102 +154,117 @@ BATCH_SIZE=100
 ENABLE_METRICS=true
 ```
 
-### 4. Run the Application
+---
+
+## ▶️ Running the Application
 
 ```bash
-# Development mode with auto-reload
 uvicorn main:app --reload
-
-# Production mode with multiple workers
-uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
-The API will be available at `http://localhost:8000`
+Application runs at:
+
+```
+http://localhost:8000
+```
+
+---
 
 ## 📚 API Documentation
 
-Once the server is running, access the interactive API documentation:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+* **Swagger UI:** `http://localhost:8000/docs`
+* **ReDoc:** `http://localhost:8000/redoc`
+
+---
 
 ## 🔐 Authentication
 
-The API uses JWT for authentication. To get started:
+JWT-based authentication is used.
 
-1. Obtain an access token:
-   ```bash
-   curl -X POST "http://localhost:8000/token" \
-        -H "Content-Type: application/x-www-form-urlencoded" \
-        -d "username=admin&password=adminpassword"
-   ```
+### Obtain Access Token
 
-2. Use the token in subsequent requests:
-   ```bash
-   curl -X GET "http://localhost:8000/admin/stats" \
-        -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
-   ```
-
-## 🏗️ Project Structure
-
+```bash
+curl -X POST "http://localhost:8000/token" \\
+  -H "Content-Type: application/x-www-form-urlencoded" \\
+  -d "username=admin&password=adminpassword"
 ```
+
+⚠️ **Demo credentials only.**
+Use hashed and salted credentials in production.
+
+### Authorized Request Example
+
+```bash
+curl -X GET "http://localhost:8000/admin/stats" \\
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## 🗂️ Project Structure
+
+```text
 rag-qa-endee/
-├── .env.example           # Example environment variables
-├── requirements.txt       # Python dependencies
-├── main.py               # Main FastAPI application
-├── config.py             # Application configuration
-├── auth.py               # Authentication utilities
-├── endee_client.py       # Endee client wrapper
-├── test_rag.py           # Test script
-└── README.md             # This file
+├── .env.example
+├── requirements.txt
+├── main.py
+├── config.py
+├── auth.py
+├── endee_client.py
+├── test_rag.py
+└── README.md
 ```
+
+---
 
 ## 🧪 Testing
-
-Run the test script to verify the installation:
 
 ```bash
 python test_rag.py
 ```
 
+---
+
 ## 📈 Monitoring
 
-When `ENABLE_METRICS=true` (default), the following endpoints are available:
+Monitoring is enabled when `ENABLE_METRICS=true`.
 
-- Metrics: `http://localhost:8000/metrics`
-- Health Check: `http://localhost:8000/health`
+* **Metrics endpoint:** `/metrics`
+* **Health check:** `/health`
 
-## 🚀 Deployment
+### Collected Metrics
 
-### Docker
+* Request count
+* Request latency
+* Vector search duration
+* Error rate
 
-1. Build the Docker image:
-   ```bash
-   docker build -t rag-qa-endee .
-   ```
+---
 
-2. Run the container:
-   ```bash
-   docker run -p 8000:8000 --env-file .env rag-qa-endee
-   ```
+## 📊 Evaluation & Future Improvements
 
-### Kubernetes
+* Retrieval precision and recall evaluation
+* RAGAS-based evaluation
+* Hallucination detection
+* Rate limiting and response caching
+* Multi-LLM provider support
 
-Example deployment configuration is provided in the `kubernetes/` directory.
+---
+
+## 🚧 Limitations
+
+* LLM provider must be configured externally
+* No built-in rate limiting
+* Evaluation metrics are not automated
+
+---
 
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
 5. Open a Pull Request
 
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## 📧 Contact
-
-Your Name - [@your_twitter](https://twitter.com/your_twitter) - your.email@example.com
-
-Project Link: [https://github.com/yourusername/rag-qa-endee](https://github.com/yourusername/rag-qa-endee)
+---
